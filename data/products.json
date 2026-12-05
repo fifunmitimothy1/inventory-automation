@@ -1,0 +1,32 @@
+[
+    {
+        "id": "P001",
+        "name": "Laptop",
+        "stock": 20,
+        "price": 850.0
+    },
+    {
+        "id": "P002",
+        "name": "Keyboard",
+        "stock": 25,
+        "price": 45.0
+    },
+    {
+        "id": "P003",
+        "name": "Mouse",
+        "stock": 60,
+        "price": 25.0
+    },
+    {
+        "id": "P004",
+        "name": "Monitor",
+        "stock": 20,
+        "price": 180.0
+    },
+    {
+        "id": "P005",
+        "name": "Printer",
+        "stock": 10,
+        "price": 250.0
+    }
+]
