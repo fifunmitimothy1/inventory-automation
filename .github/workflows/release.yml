@@ -1,0 +1,60 @@
+name: Inventory Release Pipeline
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build and publlish release
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Run release tests
+        run: python -m pytest -v
+
+      - name: Create application package
+        run: zip -r inventory-app.zip inventory/ data/ main.py requirements.txt README.md -x  '*/__pycache__/*' '*.pyc'
+
+      - name: Verify application package
+        run: unzip -t inventory-app.zip
+
+      - name: Generate package checksum
+        run: sha256sum inventory-app.zip > inventory-app.zip.sha256
+
+      - name: Verify package checksum
+        run: sha256sum -c inventory-app.zip.sha256
+
+      - name: Publish Github release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            inventory-app.zip \
+            inventory-app.zip.sha256 \
+            --verify-tag \
+            --title "Inventory Management System $GITHUB_REF_NAME" \
+            --generate-notes
+      
